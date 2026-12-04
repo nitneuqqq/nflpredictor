@@ -5,16 +5,34 @@ GAMES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/game
 games = pd.read_csv( GAMES_URL,
                        index_col = 0)
 
-awayScore = games.away_score.dropna()
-homeScore = games.home_score.dropna()
+played = games.dropna(subset = ["home_score", "away_score"])
 
 #Keeping ties as false since they didn't neither team even won
-homeMean = (homeScore > awayScore).mean()
+home_mean = (played.home_score > played.away_score).mean()
 
 #Model has to beat this number
-print(homeMean)
+print(home_mean)
 
-games["comparedScores"] = homeScore > awayScore
+games["home_wins"] = played.home_score > played.away_score
 
-covid = games.groupby("season")["comparedScores"].mean()
-print(covid)
+home_wins_by_seasons = games.groupby("season")["home_wins"].mean()
+print(home_wins_by_seasons)
+
+home_view = played[["home_team", "away_team", "season", "week", "away_score", "home_score"]].rename(columns={"home_team": "team", "away_team" : "opponent", "away_score" : "points_allowed", "home_score" : "points_scored"})
+away_view = played[["away_team", "home_team", "season", "week", "home_score", "away_score"]].rename(columns={"away_team": "team", "home_team" : "opponent", "home_score" : "points_allowed", "away_score" : "points_scored"})
+home_view["is_home"] = 1
+away_view["is_home"] = 0
+
+matches = pd.concat([home_view, away_view])
+sorted_matches = matches.sort_values(by=["season", "week"])
+sorted_matches["did_win"] = (sorted_matches["points_scored"] > sorted_matches["points_allowed"]).astype(int) 
+
+sorted_matches["did_win_prev"] = sorted_matches.groupby(["team", "season"])["did_win"].shift(1)
+sorted_matches["wins_before"] = sorted_matches.groupby(["team", "season"])["did_win_prev"].cumsum()
+
+sorted_matches["games_before"] = sorted_matches.groupby(["team", "season"]).cumcount()
+sorted_matches["win_percentage"] = sorted_matches["wins_before"] / sorted_matches["games_before"]
+
+
+filler = sorted_matches.loc["1999_02_ARI_MIA", ["team" , "did_win", "win_percentage", "games_before"]]
+print(filler)
