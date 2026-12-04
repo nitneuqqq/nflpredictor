@@ -63,5 +63,8 @@ played["away_avg_point_diff"] = away_side["avg_point_diff"]
 
 # Rest days
 played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = np.nan
-check = played.loc[(played["week"] == 2), ["home_rest", "away_rest"]]
-print(check)
+
+# Feature table
+feature_table = played[["home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest", "home_wins"]]
+feature_table = feature_table.dropna()
+
