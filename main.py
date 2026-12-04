@@ -13,9 +13,9 @@ home_mean = (played.home_score > played.away_score).mean()
 #Model has to beat this number
 print(home_mean)
 
-games["home_wins"] = played.home_score > played.away_score
+played["home_wins"] = played.home_score > played.away_score
 
-home_wins_by_seasons = games.groupby("season")["home_wins"].mean()
+home_wins_by_seasons = played.groupby("season")["home_wins"].mean()
 print(home_wins_by_seasons)
 
 home_view = played[["home_team", "away_team", "season", "week", "away_score", "home_score"]].rename(columns={"home_team": "team", "away_team" : "opponent", "away_score" : "points_allowed", "home_score" : "points_scored"})
@@ -33,6 +33,15 @@ sorted_matches["wins_before"] = sorted_matches.groupby(["team", "season"])["did_
 sorted_matches["games_before"] = sorted_matches.groupby(["team", "season"]).cumcount()
 sorted_matches["win_percentage"] = sorted_matches["wins_before"] / sorted_matches["games_before"]
 
+home_side = sorted_matches.loc[sorted_matches["is_home"] == 1]
+away_side = sorted_matches.loc[sorted_matches["is_home"] == 0]
 
-filler = sorted_matches.loc["1999_02_ARI_MIA", ["team" , "did_win", "win_percentage", "games_before"]]
-print(filler)
+played["home_win_pct"] = home_side["win_percentage"]
+played["away_win_pct"] = away_side["win_percentage"]
+
+played["prediction"] = ~(played["home_win_pct"] < played["away_win_pct"])
+
+played["prediction_outcome"] = (played["prediction"] == played["home_wins"])
+prediction_accuracy = (played["prediction"] == played["home_wins"]).mean()
+#Prediction accuracy baseline
+print(prediction_accuracy)
