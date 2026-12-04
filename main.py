@@ -16,7 +16,6 @@ print(home_mean)
 played["home_wins"] = played.home_score > played.away_score
 
 home_wins_by_seasons = played.groupby("season")["home_wins"].mean()
-print(home_wins_by_seasons)
 
 home_view = played[["home_team", "away_team", "season", "week", "away_score", "home_score"]].rename(columns={"home_team": "team", "away_team" : "opponent", "away_score" : "points_allowed", "home_score" : "points_scored"})
 away_view = played[["away_team", "home_team", "season", "week", "home_score", "away_score"]].rename(columns={"away_team": "team", "home_team" : "opponent", "home_score" : "points_allowed", "away_score" : "points_scored"})
@@ -43,5 +42,20 @@ played["prediction"] = ~(played["home_win_pct"] < played["away_win_pct"])
 
 played["prediction_outcome"] = (played["prediction"] == played["home_wins"])
 prediction_accuracy = (played["prediction"] == played["home_wins"]).mean()
+
 #Prediction accuracy baseline
 print(prediction_accuracy)
+
+sorted_matches["point_diff"] = sorted_matches["points_scored"] - sorted_matches["points_allowed"]
+
+sorted_matches["prev_point_diff"] = sorted_matches.groupby(["team", "season"])["point_diff"].shift(1)
+sorted_matches["total_point_diff"] = sorted_matches.groupby(["team", "season"])["prev_point_diff"].cumsum()
+sorted_matches["avg_point_diff"] = sorted_matches["total_point_diff"] / sorted_matches["games_before"]
+
+home_side = sorted_matches.loc[sorted_matches["is_home"] == 1]
+away_side = sorted_matches.loc[sorted_matches["is_home"] == 0]
+
+played["home_avg_point_diff"] = home_side["avg_point_diff"]
+played["away_avg_point_diff"] = away_side["avg_point_diff"]
+
+check = sorted_matches.loc["1999_02_ARI_MIA", ["team", "avg_point_diff"]]
