@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 
 GAMES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 
@@ -7,10 +8,10 @@ games = pd.read_csv( GAMES_URL,
 
 played = games.dropna(subset = ["home_score", "away_score"])
 
-#Keeping ties as false since they didn't neither team even won
+# Keeping ties as false since they didn't neither team even won
 home_mean = (played.home_score > played.away_score).mean()
 
-#Model has to beat this number
+# Model has to beat this number
 print(home_mean)
 
 played["home_wins"] = played.home_score > played.away_score
@@ -32,6 +33,7 @@ sorted_matches["wins_before"] = sorted_matches.groupby(["team", "season"])["did_
 sorted_matches["games_before"] = sorted_matches.groupby(["team", "season"]).cumcount()
 sorted_matches["win_percentage"] = sorted_matches["wins_before"] / sorted_matches["games_before"]
 
+# Prediction
 home_side = sorted_matches.loc[sorted_matches["is_home"] == 1]
 away_side = sorted_matches.loc[sorted_matches["is_home"] == 0]
 
@@ -43,9 +45,10 @@ played["prediction"] = ~(played["home_win_pct"] < played["away_win_pct"])
 played["prediction_outcome"] = (played["prediction"] == played["home_wins"])
 prediction_accuracy = (played["prediction"] == played["home_wins"]).mean()
 
-#Prediction accuracy baseline
+# Prediction accuracy baseline
 print(prediction_accuracy)
 
+# Point differential
 sorted_matches["point_diff"] = sorted_matches["points_scored"] - sorted_matches["points_allowed"]
 
 sorted_matches["prev_point_diff"] = sorted_matches.groupby(["team", "season"])["point_diff"].shift(1)
@@ -58,4 +61,7 @@ away_side = sorted_matches.loc[sorted_matches["is_home"] == 0]
 played["home_avg_point_diff"] = home_side["avg_point_diff"]
 played["away_avg_point_diff"] = away_side["avg_point_diff"]
 
-check = sorted_matches.loc["1999_02_ARI_MIA", ["team", "avg_point_diff"]]
+# Rest days
+played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = np.nan
+check = played.loc[(played["week"] == 2), ["home_rest", "away_rest"]]
+print(check)
