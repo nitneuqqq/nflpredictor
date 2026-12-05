@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+from sklearn.linear_model import LogisticRegression
 
 GAMES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 
@@ -78,3 +79,23 @@ test_baseline = (test_table["home_wins"]).mean()
 test_record_baseline = played.loc[test_table.index, "prediction_outcome"].mean()
 print(test_record_baseline)
 
+# Model inputs
+feature_columns = ["home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest"]
+
+x_train = training_table[feature_columns]
+y_train = training_table["home_wins"]
+
+x_test = test_table[feature_columns]
+y_test = test_table["home_wins"]
+
+print(x_train.shape, x_test.shape)
+
+model = LogisticRegression()
+model.fit(x_train, y_train)
+
+x_predictions = model.predict(x_test)
+print(x_predictions[:5])
+
+result = (x_predictions == y_test).mean()
+print(result > test_record_baseline)
+print(result)
