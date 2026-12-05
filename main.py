@@ -70,7 +70,7 @@ played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = np.nan
 feature_table = played[["season", "home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest", "home_wins"]]
 feature_table = feature_table.dropna()
 
-training_table = feature_table[((feature_table["season"] == 2023) | (feature_table["season"] == 2024)  | (feature_table["season"] == 2025 ))]
+training_table = feature_table[((feature_table["season"] <= 2019))]
 test_table = feature_table[(feature_table["season"] == 2026)]
 print(len(training_table))
 print(len(test_table))
