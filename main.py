@@ -7,6 +7,7 @@ games = pd.read_csv( GAMES_URL,
                        index_col = 0)
 
 played = games.dropna(subset = ["home_score", "away_score"])
+played = played.loc[played["game_type"] == "REG"]
 
 # Keeping ties as false since they didn't neither team even won
 home_mean = (played.home_score > played.away_score).mean()
@@ -65,6 +66,15 @@ played["away_avg_point_diff"] = away_side["avg_point_diff"]
 played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = np.nan
 
 # Feature table
-feature_table = played[["home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest", "home_wins"]]
+feature_table = played[["season", "home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest", "home_wins"]]
 feature_table = feature_table.dropna()
+
+training_table = feature_table[((feature_table["season"] == 2023) | (feature_table["season"] == 2024)  | (feature_table["season"] == 2025 ))]
+test_table = feature_table[(feature_table["season"] == 2026)]
+print(len(training_table))
+print(len(test_table))
+
+test_baseline = (test_table["home_wins"]).mean()
+test_record_baseline = played.loc[test_table.index, "prediction_outcome"].mean()
+print(test_record_baseline)
 
