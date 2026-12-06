@@ -69,7 +69,8 @@ played["home_avg_point_diff"] = played["home_avg_point_diff"].fillna(0)
 played["away_avg_point_diff"] = played["away_avg_point_diff"].fillna(0)
 
 # Rest days
-played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = np.nan
+# No previous game for week 1 so use placeholder
+played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = 7
 
 # Feature table
 feature_table = played[["season", "home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest", "home_wins"]]
