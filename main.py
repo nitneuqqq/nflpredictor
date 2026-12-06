@@ -13,8 +13,8 @@ played = played.loc[played["game_type"] == "REG"]
 # Keeping ties as false since they didn't neither team even won
 home_mean = (played.home_score > played.away_score).mean()
 
-# Model has to beat this number
-print(home_mean)
+# 
+print("Home win rate: ", home_mean)
 
 played["home_wins"] = played.home_score > played.away_score
 
@@ -48,7 +48,8 @@ played["prediction_outcome"] = (played["prediction"] == played["home_wins"])
 prediction_accuracy = (played["prediction"] == played["home_wins"]).mean()
 
 # Prediction accuracy baseline
-print(prediction_accuracy)
+# Better record wins
+print("Record baseline accuracy(number to beat): ", prediction_accuracy)
 
 # Point differential
 sorted_matches["point_diff"] = sorted_matches["points_scored"] - sorted_matches["points_allowed"]
@@ -75,35 +76,32 @@ played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = 7
 # Feature table
 feature_table = played[["season", "home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest", "home_wins"]]
 feature_table = feature_table.dropna()
-print(len(feature_table))
-training_table = feature_table[((feature_table["season"] == 2023) | (feature_table["season"] == 2024)  | (feature_table["season"] == 2025 ))]
-test_table = feature_table[(feature_table["season"] == 2026)]
-print(len(training_table))
-print(len(test_table))
 
+test_table = feature_table[(feature_table["season"] == 2026)]
 test_baseline = (test_table["home_wins"]).mean()
 test_record_baseline = played.loc[test_table.index, "prediction_outcome"].mean()
-print(test_record_baseline)
+print("Test record baseline: ", test_record_baseline)
 
 # Model inputs
-feature_columns = ["home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest"]
 
-x_train = training_table[feature_columns]
-y_train = training_table["home_wins"]
+def train_and_score(start, end):
+    training_table = feature_table[((feature_table["season"] >= start) & (feature_table["season"] <= end))]
+    feature_columns = ["home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest"]
+    x_train = training_table[feature_columns]
+    y_train = training_table["home_wins"]
 
-x_test = test_table[feature_columns]
-y_test = test_table["home_wins"]
+    x_test = test_table[feature_columns]
+    y_test = test_table["home_wins"]
 
-print(x_train.shape, x_test.shape)
+    model = LogisticRegression()
+    model.fit(x_train, y_train)
 
-model = LogisticRegression()
-model.fit(x_train, y_train)
+    x_predictions = model.predict(x_test)
 
-x_predictions = model.predict(x_test)
-print(x_predictions[:5])
+    result = (x_predictions == y_test).mean()
+    print("Model ", start, "-", end ,"accuracy result: ", result)
+    print("Did the model beat the baseline?: " , result > test_record_baseline)
 
-result = (x_predictions == y_test).mean()
-print(result > test_record_baseline)
-print(result)
-
-# 
+train_and_score(2016, 2025)
+train_and_score(2023, 2025)
+train_and_score(1999, 2025)
