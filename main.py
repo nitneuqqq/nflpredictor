@@ -63,14 +63,19 @@ away_side = sorted_matches.loc[sorted_matches["is_home"] == 0]
 played["home_avg_point_diff"] = home_side["avg_point_diff"]
 played["away_avg_point_diff"] = away_side["avg_point_diff"]
 
+played["home_win_pct"] = played["home_win_pct"].fillna(0.5)
+played["away_win_pct"] = played["away_win_pct"].fillna(0.5)
+played["home_avg_point_diff"] = played["home_avg_point_diff"].fillna(0)
+played["away_avg_point_diff"] = played["away_avg_point_diff"].fillna(0)
+
 # Rest days
 played.loc[(played["week"] == 1), ["home_rest", "away_rest"]] = np.nan
 
 # Feature table
 feature_table = played[["season", "home_avg_point_diff", "away_avg_point_diff","home_win_pct", "away_win_pct", "home_rest", "away_rest", "home_wins"]]
 feature_table = feature_table.dropna()
-
-training_table = feature_table[((feature_table["season"] <= 2019))]
+print(len(feature_table))
+training_table = feature_table[((feature_table["season"] == 2023) | (feature_table["season"] == 2024)  | (feature_table["season"] == 2025 ))]
 test_table = feature_table[(feature_table["season"] == 2026)]
 print(len(training_table))
 print(len(test_table))
@@ -99,3 +104,5 @@ print(x_predictions[:5])
 result = (x_predictions == y_test).mean()
 print(result > test_record_baseline)
 print(result)
+
+# 
